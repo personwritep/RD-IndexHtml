@@ -79,7 +79,7 @@ function main_1(owner, repo){
     function files_check(){
         let sw=
             '<div class="es_container">'+
-            '<button class="edit_start">Edit Redirect Index</button>'+
+            '<button class="edit_start">Redirect Index</button>'+
             '<div class="first_creat">creat new</div>'+
             '<style>'+
             '.es_container { display: flex; margin-right: 0; } '+
@@ -101,11 +101,28 @@ function main_1(owner, repo){
             if(!check_index()){
                 first_creat.style.display='block'; }
 
-            start_sw.onclick=()=>{
-                if(check_index()){
-                    location.href=edit_file_url; }
+            start_sw.onclick=(event)=>{
+                if(event.shiftKey){
+                    let url_main=location.href;
+                    let parts=url_main.split('/');
+                    let url_page;
+                    if(parts.length==5){
+                        url_page=url_main +'/settings/pages'; }
+                    else if(parts.length==7){
+                        url_page=parts.slice(0, 5).join('/') + '/settings/pages'; }
+
+                    let features=[
+                        `width=${window.outerWidth}`,
+                        `height=${window.outerHeight}`,
+                        `left=${window.screenX}`,
+                        `top=${window.screenY}`].join(",");
+
+                    window.open(url_page, "_blank", features); }
                 else{
-                    location.href=creat_new_file_url; }}}
+                    if(check_index()){
+                        location.href=edit_file_url; }
+                    else{
+                        location.href=creat_new_file_url; }}}}
 
         function check_index(){
             let hasIndexHtml=Array.from(document.querySelectorAll('a.Link--primary, a[data-turbo-frame]'))
@@ -121,26 +138,7 @@ function main_1(owner, repo){
 
 
 function main_2(){
-    let panel=
-        '<div id="update_panel">'+
-        'Send To: <input class="to_url" type="text">'+
-        '<input class="url_set" type="submit" value="Set">'+
-        '<input class="creat_close" type="submit" value="✖">'+
-        '<style>'+
-        '#update_panel { position: relative; z-index: 100; '+
-        'font: normal 16px/22px Meiryo; margin-bottom: 20px; padding: 10px 20px; '+
-        'border: 1px solid #a6d8ff; border-radius: 6px; background: #ddf4ff; } '+
-        '.to_url { width: 540px; padding: 3px 2px 1px 8px; '+
-        'border: 1px solid #666; border-radius: 3px; margin-right: 15px; } '+
-        '.url_set { padding: 2px 6px 0; margin-right: 30px; } '+
-        '.creat_close { padding: 2px 6px 0; } '+
-        '</style></div>';
-
-    let editor_module=document.querySelector('[class^="BlobEditor-module"]');
-    if(editor_module){
-        if(!document.querySelector('#update_panel')){
-            editor_module.insertAdjacentHTML('beforebegin', panel); }}
-
+    update_panel(0);
 
     let set=document.querySelector('.url_set');
     if(set){
@@ -153,100 +151,16 @@ function main_2(){
                 let targt_url=to_url.value;
                 write_file_name();
                 await sleep(200); // 200ms待機
-                await write_code(targt_url); }}}
-
-
-
-    function write_file_name(){
-        let file_name=document.querySelector('input[aria-label="File name"]');
-        if(file_name){
-            let targetValue='index.html';
-            let valueSetter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-            let prototype=Object.getPrototypeOf(file_name);
-            let reactValueSetter=Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
-
-            let setter=valueSetter || reactValueSetter;
-            if(setter){
-                setter.call(file_name, targetValue);
-                let event=new Event('input', { bubbles: true });
-                file_name.dispatchEvent(event); }}
-
-    } // write_file_name()
-
-
-
-    let creat_close=document.querySelector('.creat_close');
-    if(creat_close){
-        creat_close.onclick=()=>{
-            let panel=document.querySelector('#update_panel');
-            if(panel){
-                panel.remove(); }}}
-
-
-
-    function write_code(targt_url){
-        let cmContent=document.querySelector('.cm-content');
-        if(cmContent){
-            cmContent.focus(); }
-
-        let textToInsert=
-            `<!DOCTYPE html>
-    <html lang="ja">
-    <head>
-    <meta name="robots" content="noindex, follow">
-    <!--  【転送先のURL指定】 -->
-    <meta http-equiv="refresh" content="0; url=${targt_url}">
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>移動中...</title>
-    <script>
-    let meta = document.querySelector('meta[http-equiv="refresh"]');
-    if(meta){
-        let parts=meta.content.split('url=');
-        if (parts.length>1){
-            window.location.replace(parts[1].trim()); }}
-    </script>
-    <style>
-    body { font-family: sans-serif; text-align: center; padding-top: 50px; color: #333; }
-    </style>
-    </head>
-    <body>
-    <p>新しいページへ移動しています...</p>
-    <p>画面が切り替わらない場合は、元のリンクからアクセスし直してください。</p>
-    </body>
-    </html>`;
-
-        document.execCommand('selectAll', false, null);
-        document.execCommand('insertText', false, textToInsert);
-
-    } // write_code()
+                await write_code(targt_url);
+                await scroll_top();
+            }}}
 
 } // main_2()
 
 
 
 function main_3(){
-    let panel=
-        '<div id="update_panel">'+
-        'Send To: <input class="to_url" type="text">'+
-        '<input class="url_set" type="submit" value="Set">'+
-        '<input class="creat_close" type="submit" value="✖">'+
-        '<style>'+
-        '#update_panel { position: relative; z-index: 100; '+
-        'font: normal 16px/22px Meiryo; margin-bottom: 20px; padding: 10px 20px; '+
-        'border: 1px solid #63b8fb; border-radius: 6px; background: #87cced; } '+
-        '.to_url { width: 540px; padding: 3px 2px 1px 8px; '+
-        'border: 1px solid #666; border-radius: 3px; margin-right: 15px; } '+
-        '.url_set { padding: 2px 6px 0; margin-right: 30px; } '+
-        '.creat_close { padding: 2px 6px 0; } '+
-        '</style></div>';
-
-    let editor_module=document.querySelector('[class^="BlobEditor-module"]');
-    if(editor_module){
-        if(!document.querySelector('#update_panel')){
-            editor_module.insertAdjacentHTML('beforebegin', panel); }}
-
+    update_panel(1);
 
     let set=document.querySelector('.url_set');
     if(set){
@@ -259,25 +173,44 @@ function main_3(){
                 let targt_url=to_url.value;
                 //        write_file_name();
                 await sleep(200); // 200ms待機
-                await write_code(targt_url); }}}
+                await write_code(targt_url);
+                await scroll_top();
+            }}}
+
+} // main_3()
 
 
 
-    function write_file_name(){
-        let file_name=document.querySelector('input[aria-label="File name"]');
-        if(file_name){
-            let targetValue='index.html';
-            let valueSetter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-            let prototype=Object.getPrototypeOf(file_name);
-            let reactValueSetter=Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+function update_panel(n){
+    let panel=
+        '<div id="update_panel">'+
+        'Send To: <input class="to_url" type="text">'+
+        '<input class="url_set" type="submit" value="Set">'+
+        '<input class="creat_close" type="submit" value="✖">'+
+        '<style>';
 
-            let setter=valueSetter || reactValueSetter;
-            if(setter){
-                setter.call(file_name, targetValue);
-                let event=new Event('input', { bubbles: true });
-                file_name.dispatchEvent(event); }}
+    if(n==0){
+        panel+=
+            '#update_panel { position: relative; z-index: 100; '+
+            'font: normal 16px/22px Meiryo; margin-bottom: 20px; padding: 10px 20px; '+
+            'border: 1px solid #63b8fb; border-radius: 6px; background: #87cced; } '; }
+    else{
+        panel+=
+            '#update_panel { position: relative; z-index: 100; '+
+            'font: normal 16px/22px Meiryo; margin-bottom: 20px; padding: 10px 20px; '+
+            'border: 1px solid #a6d8ff; border-radius: 6px; background: #ddf4ff; } '; }
 
-    } // write_file_name()
+    panel+=
+        '.to_url { width: 540px; padding: 3px 2px 1px 8px; '+
+        'border: 1px solid #666; border-radius: 3px; margin-right: 15px; } '+
+        '.url_set { padding: 2px 6px 0; margin-right: 30px; } '+
+        '.creat_close { padding: 2px 6px 0; } '+
+        '</style></div>';
+
+    let editor_module=document.querySelector('[class^="BlobEditor-module"]');
+    if(editor_module){
+        if(!document.querySelector('#update_panel')){
+            editor_module.insertAdjacentHTML('beforebegin', panel); }}
 
 
 
@@ -288,15 +221,35 @@ function main_3(){
             if(panel){
                 panel.remove(); }}}
 
+} // update_panel()
 
 
-    function write_code(targt_url){
-        let cmContent=document.querySelector('.cm-content');
-        if(cmContent){
-            cmContent.focus(); }
 
-        let textToInsert=
-            `<!DOCTYPE html>
+function write_file_name(){
+    let file_name=document.querySelector('input[aria-label="File name"]');
+    if(file_name){
+        let targetValue='index.html';
+        let valueSetter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        let prototype=Object.getPrototypeOf(file_name);
+        let reactValueSetter=Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
+
+        let setter=valueSetter || reactValueSetter;
+        if(setter){
+            setter.call(file_name, targetValue);
+            let event=new Event('input', { bubbles: true });
+            file_name.dispatchEvent(event); }}
+
+} // write_file_name()
+
+
+
+function write_code(targt_url){
+    let cmContent=document.querySelector('.cm-content');
+    if(cmContent){
+        cmContent.focus(); }
+
+    let textToInsert=
+        `<!DOCTYPE html>
     <html lang="ja">
     <head>
     <meta name="robots" content="noindex, follow">
@@ -323,9 +276,12 @@ function main_3(){
     </body>
     </html>`;
 
-        document.execCommand('selectAll', false, null);
-        document.execCommand('insertText', false, textToInsert);
+    document.execCommand('selectAll', false, null);
+    document.execCommand('insertText', false, textToInsert);
 
-    } // write_code()
+} // write_code()
 
-} // main_3()
+
+
+function scroll_top(){
+    window.scrollTo({ top: 0, behavior: 'smooth', }); }
